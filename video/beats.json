@@ -1,0 +1,313 @@
+{
+ "_doc": "Video storyboard for s2_multi_stop. Each beat plays sim time t0->t1 over play_s video seconds, then holds on t1 for hold_s. A card beat (card != null) shows a full-frame card instead of the sim. modules/edges = ids in video/flowchart.svg to highlight during the beat. focus = visitor ids to ring on the map. tag = short lower-third label. vo = voice-over line (for timing only, not rendered).",
+ "scenario": "s2_multi_stop + encounter (hri-video branch, seed 1)",
+ "fps": 30,
+ "beats": [
+  {
+   "id": "title",
+   "card": {
+    "title": "Opportunity, not attention",
+    "sub": "A fair guide robot for one-off tour groups",
+    "foot": "HRI 2027 Student Design Competition · Joey Back & Junhu Song"
+   },
+   "play_s": 0,
+   "hold_s": 3,
+   "modules": [],
+   "edges": [],
+   "focus": [],
+   "tag": "",
+   "vo": ""
+  },
+  {
+   "id": "arrive",
+   "t0": -113.6,
+   "t1": -95.4,
+   "play_s": 6,
+   "hold_s": 2,
+   "modules": [
+    "group",
+    "perception"
+   ],
+   "edges": [
+    "e_sense",
+    "e_signals"
+   ],
+   "focus": [],
+   "tag": "Who is here: tour-only IDs · companions · child/adult (internal)",
+   "vo": "Visitors arrive. Perception gives each an ID for this tour only, notes just child or adult, and groups companions."
+  },
+  {
+   "id": "greet",
+   "t0": -95.4,
+   "t1": -88.5,
+   "play_s": 4,
+   "hold_s": 0,
+   "modules": [
+    "behaviour"
+   ],
+   "edges": [
+    "e_act"
+   ],
+   "focus": [],
+   "tag": "Greets the whole group, never one person",
+   "vo": "Once everyone has settled, the robot greets the whole group."
+  },
+  {
+   "id": "smalltalk",
+   "t0": -36.5,
+   "t1": -26.5,
+   "play_s": 5,
+   "hold_s": 2,
+   "modules": [
+    "profile"
+   ],
+   "edges": [
+    "e_profile"
+   ],
+   "focus": [
+    "v3"
+   ],
+   "tag": "Small talk → a first impression, held as a guess",
+   "vo": "Small talk seeds a first impression: one visitor names the compass, kept as a guess, not a fact."
+  },
+  {
+   "id": "lead",
+   "t0": -18.7,
+   "t1": 0,
+   "play_s": 3,
+   "hold_s": 0.5,
+   "modules": [
+    "behaviour"
+   ],
+   "edges": [
+    "e_act"
+   ],
+   "focus": [],
+   "tag": "Lead the group to stop 1",
+   "vo": "Then it leads them to the first exhibit."
+  },
+  {
+   "id": "core",
+   "t0": 0,
+   "t1": 55,
+   "play_s": 5,
+   "hold_s": 0,
+   "modules": [
+    "content",
+    "behaviour"
+   ],
+   "edges": [
+    "e_content",
+    "e_act"
+   ],
+   "focus": [],
+   "tag": "Same core for everyone, spoken to the group",
+   "vo": "At each stop, everyone hears the same core, spoken to the whole group."
+  },
+  {
+   "id": "drift",
+   "t0": 55,
+   "t1": 60,
+   "play_s": 1.5,
+   "hold_s": 6,
+   "modules": [
+    "signals",
+    "profile"
+   ],
+   "edges": [
+    "e_signals",
+    "e_profile"
+   ],
+   "focus": [
+    "v5"
+   ],
+   "tag": "Signal vs own baseline → pending guess",
+   "vo": "Visitor five keeps looking at the ship model. Against their own baseline, that's a signal: a small, pending guess."
+  },
+  {
+   "id": "test",
+   "t0": 60,
+   "t1": 96,
+   "play_s": 4,
+   "hold_s": 3,
+   "modules": [
+    "additions",
+    "behaviour",
+    "profile"
+   ],
+   "edges": [
+    "e_test_loop",
+    "e_act"
+   ],
+   "focus": [
+    "v5"
+   ],
+   "tag": "Test with an addition → uptake → confirmed",
+   "vo": "The robot tests it with a short addition for everyone. They keep looking, so it's confirmed."
+  },
+  {
+   "id": "route",
+   "t0": 96,
+   "t1": 126,
+   "play_s": 2,
+   "hold_s": 5,
+   "modules": [
+    "nextstop"
+   ],
+   "edges": [
+    "e_next_loop"
+   ],
+   "focus": [
+    "v5"
+   ],
+   "tag": "Next stop: average without misery (ship model 0.67 · compass 0)",
+   "vo": "Between stops, confirmed guesses pick the route: one vote per person, damped for whoever has already been served."
+  },
+  {
+   "id": "excluded",
+   "t0": 126,
+   "t1": 160,
+   "play_s": 3,
+   "hold_s": 4,
+   "modules": [
+    "signals",
+    "exclusion"
+   ],
+   "edges": [
+    "e_signals",
+    "e_profile"
+   ],
+   "focus": [
+    "v2"
+   ],
+   "tag": "Bid + barrier = excluded",
+   "vo": "Here the child behind their parent edges in, but can't see. A bid plus a barrier means excluded."
+  },
+  {
+   "id": "fix",
+   "t0": 160,
+   "t1": 164,
+   "play_s": 3,
+   "hold_s": 3,
+   "modules": [
+    "exclusion",
+    "behaviour"
+   ],
+   "edges": [
+    "e_act",
+    "e_sense"
+   ],
+   "focus": [
+    "v2"
+   ],
+   "tag": "Fix the barrier, not the person",
+   "vo": "The robot turns to open the circle, without naming them. Three seconds later, they're in."
+  },
+  {
+   "id": "floor",
+   "t0": 164,
+   "t1": 195.6,
+   "play_s": 2.5,
+   "hold_s": 2,
+   "modules": [
+    "exclusion",
+    "behaviour"
+   ],
+   "edges": [
+    "e_act"
+   ],
+   "focus": [
+    "v2"
+   ],
+   "tag": "Talked over → yield the floor",
+   "vo": "When their question overlaps its speech, the robot stops and hands them the floor,"
+  },
+  {
+   "id": "answer",
+   "t0": 195.6,
+   "t1": 199,
+   "play_s": 2,
+   "hold_s": 1.5,
+   "modules": [
+    "exclusion",
+    "behaviour"
+   ],
+   "edges": [
+    "e_act"
+   ],
+   "focus": [
+    "v2"
+   ],
+   "tag": "…then answers the question to the group",
+   "vo": "then answers the group."
+  },
+  {
+   "id": "choice",
+   "t0": 199,
+   "t1": 263,
+   "play_s": 3,
+   "hold_s": 3,
+   "modules": [
+    "nextstop",
+    "behaviour"
+   ],
+   "edges": [
+    "e_next_loop"
+   ],
+   "focus": [],
+   "tag": "Tie → \"Next we could see A or B\" → follow the (weighted) turn",
+   "vo": "Two options tie, so it names both and follows where the group turns."
+  },
+  {
+   "id": "behind",
+   "t0": 263,
+   "t1": 284,
+   "play_s": 3,
+   "hold_s": 2,
+   "modules": [
+    "nextstop",
+    "behaviour"
+   ],
+   "edges": [
+    "e_act"
+   ],
+   "focus": [
+    "v6"
+   ],
+   "tag": "Falling behind → slow down, wait (floor rule)",
+   "vo": "Someone falls behind, so it slows down and waits before starting."
+  },
+  {
+   "id": "end",
+   "t0": 284,
+   "t1": 388,
+   "play_s": 4,
+   "hold_s": 4,
+   "modules": [
+    "profile"
+   ],
+   "edges": [],
+   "focus": [
+    "v4"
+   ],
+   "tag": "Reserved visitor: never prompted · per-visitor state discarded at tour end",
+   "vo": "The quiet visitor was never prompted. And when the tour ends, all per-visitor state is discarded."
+  },
+  {
+   "id": "outro",
+   "card": {
+    "title": "Fair to the group, without singling anyone out",
+    "sub": "Opportunity first, then the best for the group",
+    "foot": "Simulated visitors and perception · rule-based prototype"
+   },
+   "play_s": 0,
+   "hold_s": 4,
+   "modules": [],
+   "edges": [],
+   "focus": [],
+   "tag": "",
+   "vo": "A guide that's fair to the group, without singling anyone out."
+  }
+ ],
+ "data_cmd": "cd <hri-video checkout> && python3 -m perception.encounter_sim.replay s2_multi_stop --llm replay --no-diagram --out <file>"
+}

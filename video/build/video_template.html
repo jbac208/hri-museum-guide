@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour video</title>
+<style>
+:root { --bg: #f6f5f2; --card: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e3e1dc; --accent: #2f6fdf; --chip: #f1efe9; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
+body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: var(--bg); overflow: hidden; transform-origin: 0 0; }
+.card { position: absolute; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+#mapcard { left: 24px; top: 24px; width: 1120px; height: 688px; }
+#map { position: absolute; left: 0; top: 0; width: 1120px; height: 688px; display: block; }
+#capcard { left: 24px; top: 724px; width: 1120px; height: 102px; padding: 11px 18px; }
+#stripcard { left: 24px; top: 838px; width: 1120px; height: 114px; padding: 10px 14px; }
+#flowcard { left: 1168px; top: 24px; width: 728px; height: 928px; padding: 20px 14px 14px; }
+#flow { position: absolute; left: 14px; right: 14px; top: 58px; bottom: 14px; }
+#flow svg { width: 100%; height: 100%; display: block; }
+#flow * { transition: none !important; animation: none !important; }
+.label { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+#flowcard > .label { position: absolute; left: 26px; top: 22px; }
+/* caption */
+#cap1 { display: flex; gap: 14px; align-items: baseline; }
+#cap1 .label { flex: none; width: 150px; line-height: 1.25; }
+#say { font-size: 22px; line-height: 1.3; max-height: 57px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#say .tag, .ov .tag { display: inline-block; font-size: 14px; padding: 1px 8px; border-radius: 10px; color: #fff; margin-right: 8px; vertical-align: 2px; font-weight: 600; }
+#cap2 { margin-left: 164px; margin-top: 4px; font-size: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cap2 b { color: var(--ink); font-weight: 600; }
+.quiet { color: var(--muted); }
+.quietdoes { color: var(--muted); font-size: 18px; }
+.quietdoes b { color: var(--ink); font-weight: 600; }
+/* profile strip */
+#striphead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+#striphead .legend { font-size: 14px; color: var(--muted); display: flex; gap: 14px; align-items: center; }
+#strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; position: relative; }
+.col { min-width: 0; }
+.col .hd { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.col .hd .w { font-weight: 500; color: var(--muted); font-size: 14px; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.col .chips { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; max-height: 46px; overflow: hidden; }
+.chip { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 14px; line-height: 19px; border: 1.5px solid; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.chip.pending { border-style: dashed; border-color: #c99a2e; color: #8a6812; background: #fff8e6; }
+.chip.confirmed { border-color: #2a9d6a; background: #2a9d6a1f; color: #1f7a52; }
+.chip.rescinded { border-color: #aaa; color: #999; text-decoration: line-through; }
+.chip.enc { border-left-width: 4px; border-left-color: #c08552; border-left-style: solid; }
+.col .hd .band { font-style: italic; color: #9a958b; }
+.bandnote { color: #9a958b; text-transform: none; letter-spacing: 0; font-weight: 500; font-style: italic; }
+.none { color: #b3b0a8; font-size: 14px; }
+#deleted { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 650; color: #b23a2a; background: #fffffff0; letter-spacing: .01em; }
+/* map overlays */
+.ov { position: absolute; background: #ffffffee; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; box-shadow: 0 2px 10px #0000000f; }
+#ovbox { right: 16px; top: 16px; width: 500px; }
+#ovbox .h { font-size: 15px; color: var(--muted); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; margin-bottom: 8px; }
+#ovbox .row { display: grid; grid-template-columns: 210px 1fr 72px; gap: 10px; align-items: center; font-size: 19px; margin: 4px 0; }
+#ovbox .row .bar { height: 12px; border-radius: 6px; background: #ece9e2; position: relative; overflow: hidden; }
+#ovbox .row .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #2f6fdf; border-radius: 6px; }
+#ovbox .row b { text-align: right; font-variant-numeric: tabular-nums; }
+#ovbox .row.pick { font-weight: 700; color: #2f6fdf; }
+#ovbox .sub { font-size: 16px; color: var(--muted); margin-top: 6px; }
+#ovbox .sep { border-top: 1px solid var(--line); margin: 10px 0 8px; }
+#simnote { right: 12px; bottom: 12px; padding: 4px 10px; font-size: 15px; color: var(--muted); border-radius: 8px; box-shadow: none; }
+#agenote { left: 12px; bottom: 40px; padding: 4px 10px; font-size: 15px; color: var(--muted); border-radius: 8px; box-shadow: none; }
+/* bottom band */
+#band { position: absolute; left: 0; top: 964px; width: 1920px; height: 116px; }
+.tagline { position: absolute; left: 40px; top: 18px; width: 1480px; font-size: 40px; font-weight: 650; letter-spacing: -.005em; white-space: nowrap; line-height: 54px; }
+.tagline::before { content: ""; position: absolute; left: -16px; top: 8px; bottom: 8px; width: 5px; border-radius: 3px; background: var(--accent); }
+#clock { position: absolute; right: 40px; top: 18px; text-align: right; }
+#clock .t { font-size: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#badge { display: inline-block; margin-top: 6px; font-size: 22px; font-weight: 700; padding: 3px 14px; border-radius: 16px; min-width: 96px; text-align: center; font-variant-numeric: tabular-nums; }
+#badge.fast { background: #2f6fdf; color: #fff; }
+#badge.hold { background: #e9e6df; color: #6b7280; font-weight: 600; font-size: 18px; padding: 5px 14px; }
+#prog { position: absolute; left: 40px; right: 40px; bottom: 16px; height: 6px; border-radius: 3px; background: #e3e1dc; }
+#progfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #9db8ea; }
+.tick { position: absolute; top: -4px; width: 2px; height: 14px; background: #b9b5ac; }
+/* full-frame card */
+#cardlayer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: var(--bg); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; }
+#cardlayer .ti { font-size: 84px; font-weight: 750; letter-spacing: -.02em; max-width: 1600px; line-height: 1.1; }
+#cardlayer .su { font-size: 40px; color: #3f4650; margin-top: 26px; max-width: 1500px; }
+#cardlayer .fo { position: absolute; bottom: 70px; font-size: 24px; color: var(--muted); }
+#cardlayer .rule { width: 120px; height: 6px; border-radius: 3px; background: var(--accent); margin-bottom: 40px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="card" id="mapcard">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="ov" id="ovbox" style="opacity:0"></div>
+    <div class="ov" id="agenote" style="opacity:0">child/adult 0.88 = internal estimate, never spoken</div>
+    <div class="ov" id="simnote">Simulated visitors and perception</div>
+  </div>
+  <div class="card" id="capcard">
+    <div id="cap1"><div class="label">Robot says<br>to the group</div><div id="say"></div></div>
+    <div id="cap2"></div>
+  </div>
+  <div class="card" id="stripcard">
+    <div id="striphead"><div class="label" id="striplabel">Profile layers (one per visitor)</div>
+      <div class="legend"><span class="chip pending">pending guess</span><span class="chip confirmed">confirmed</span>
+        <span class="chip pending enc">from small talk</span><span>w = steering weight, damped once served</span></div></div>
+    <div id="strip"></div>
+  </div>
+  <div class="card" id="flowcard"><div class="label">Processing loop</div><div id="flow"><!--FLOWCHART--></div></div>
+  <div id="band">
+    <div class="tagline" id="tagA"></div><div class="tagline" id="tagB"></div>
+    <div id="clock"><div class="t" id="clockt"></div><div id="badge"></div></div>
+    <div id="prog"><div id="progfill"></div></div>
+  </div>
+  <div id="cardlayer" style="opacity:0"><div class="rule"></div><div class="ti" id="cti"></div><div class="su" id="csu"></div><div class="fo" id="cfo"></div></div>
+</div>
+<script>
+const D = /*DATA*/null;
+const V = /*VIDEO*/null;
+
+// ------------------------------------------------------------------ constants (look of the replay page)
+const KIND = { linger: "#2a9d8f", approach: "#457b9d", point_ask: "#8e6cbf", drift: "#d4a017", fatigue: "#9a8c98",
+  bid: "#f4a261", barrier: "#e76f51", behind: "#e76f51", excluded: "#d62828", uptake: "#2a9d6a", no_uptake: "#8a8f96" };
+const SAY = { core: "#7b95c4", add: "#2a9d8f", qa: "#8e6cbf", open: "#9aa3ad", other: "#9aa3ad", enc: "#c08552" };
+const SAYNAME = { core: "core", add: "addition", qa: "answer", open: "open question", other: "", enc: "encounter" };
+const CLUSTER = ["#4c78a8", "#f58518", "#54a24b", "#b279a2", "#e45756", "#72b7b2", "#9d755d"];
+const MAP_BG = "#fbfaf7", MAP_INK = "#2b2f33", MAP_MUTED = "#8a8f96", FOCUS = "#2f6fdf";
+const MAP_W = 1120, MAP_H = 688, ASPECT = MAP_W / MAP_H, XF = 0.3;
+
+// ------------------------------------------------------------------ data prep (ported from viz/replay_template.html)
+const tracks = D.tracks, T_END = D.meta.duration_s;
+const T0 = Math.min(0, tracks[0].t), ENC = T0 < 0;
+const tour0 = tracks.find(r => r.t >= 0) || tracks[0];
+const ex = Object.fromEntries(D.gallery.exhibits.map(e => [e.id, e]));
+const feat = {};
+D.gallery.exhibits.forEach(e => e.features.forEach(f => feat[f.id] = f));
+const visitorIds = [...new Set(tracks.flatMap(r => r.visitors.map(v => v.id)))].sort();
+const clusters = [...new Set(tour0.visitors.map(v => v.cluster))];
+const clusterOf = Object.fromEntries(tour0.visitors.map(v => [v.id, v.cluster]));
+const colorOf = id => CLUSTER[clusters.indexOf(clusterOf[id]) % CLUSTER.length];
+const actions = D.actions.slice().sort((a, b) => a.t - b.t);
+const says = actions.filter(a => a.kind === "say_to_group");
+const sayType = a => { const id = String(a.args.id || ""); if (a.args.core_depth) return "core"; if (id.startsWith("encounter.")) return "enc";
+  return id.includes(".core.") ? "core" : id.includes(".add.") ? "add" : id.includes(".qa.") ? "qa" : id.endsWith(".open") ? "open" : "other"; };
+const encNotes = k => D.notes.filter(n => n.note === "encounter: " + k);
+const said = encNotes("answer").concat(D.notes.filter(n => n.note === "tour: visitor said")).sort((a, b) => a.t - b.t);
+const place = encNotes("place")[0], leaveT = (encNotes("leave")[0] || {}).t;
+const closeNote = D.notes.find(n => String(n.note).startsWith("tour close"));
+const plans = D.notes.filter(n => n.note === "plan").sort((a, b) => a.t - b.t);
+const choiceRead = D.notes.find(n => n.note === "two-way choice read");
+const upNotes = D.notes.filter(n => n.note === "uptake" || n.note === "no uptake");
+const lerp = (a, b, u) => a + (b - a) * u;
+const angLerp = (x, y, u) => { let d = y - x; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return x + u * d; };
+
+function trackAt(t) {
+  let lo = 0, hi = tracks.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (tracks[m].t <= t) lo = m; else hi = m - 1; }
+  const a = tracks[lo], b = tracks[Math.min(lo + 1, tracks.length - 1)];
+  const u = b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 0;
+  const bm = Object.fromEntries(b.visitors.map(v => [v.id, v]));
+  const robot = { x: lerp(a.robot.x, b.robot.x, u), y: lerp(a.robot.y, b.robot.y, u), yaw: angLerp(a.robot.yaw, b.robot.yaw, u) };
+  return { robot, visitors: a.visitors.map(v => { const w = bm[v.id] || v;
+    return { ...v, x: lerp(v.x, w.x, u), y: lerp(v.y, w.y, u), head_yaw: angLerp(v.head_yaw, w.head_yaw, u), body_yaw: angLerp(v.body_yaw, w.body_yaw, u) }; }) };
+}
+const sayingAt = t => says.find(a => a.t <= t && t < a.t + a.duration_s) || null;
+const gazeAt = t => { let g = null; for (const a of actions) { if (a.t > t) break; if (a.kind === "gaze_at") g = a; } return g; };
+const activeEvents = t => D.events.filter(e => e.t_detect <= t && (e.t1 == null || t < e.t1 || (e.kind === "point_ask" && t < e.t_detect + 2)));
+function layersAt(t) {
+  const L = {}, credit = {}, enc = {};
+  for (const p of D.profile) { if (p.t > t) break;
+    if (p.layer && !(p.layer in enc)) enc[p.layer] = String(p.reason).startsWith("from the encounter");
+    if (p.layer) L[p.layer] = Object.assign({}, p, { enc: enc[p.layer] });
+    if (p.op === "credit") credit[p.track_id] = p; }
+  return { layers: Object.values(L).filter(l => l.op !== "remove"), credit };
+}
+
+// ------------------------------------------------------------------ camera (one view per stop / move / the reception)
+const stopNotes = D.notes.filter(n => n.note === "stop start").sort((a, b) => a.t - b.t);
+const moveNotes = D.notes.filter(n => n.note === "transition start");
+const stopsList = stopNotes.map((n, i) => ({ stop: n.stop, t0: n.t, t1: i + 1 < stopNotes.length ? stopNotes[i + 1].t : T_END }));
+if (ENC) stopsList.unshift({ stop: stopsList[0].stop, t0: T0, t1: stopsList[0].t0, enc: true });
+function stopIdAt(t) {
+  let s = stopsList[0].stop, best = -Infinity;
+  for (const w of stopsList) if (w.t0 <= t && w.t0 > best) { s = w.stop; best = w.t0; }
+  for (const m of moveNotes) if (m.t <= t && m.t > best) { s = m.to; best = m.t; }
+  return s;
+}
+const S = 90, pad = 0.8;
+const camWins = [];
+stopsList.forEach(w => {
+  if (w.enc && leaveT != null) {   // the reception: arrivals (door in view), then the gathered group (tighter), then the walk to stop 1
+    const gT = (encNotes("clusters confirmed")[0] || {}).t;
+    if (gT != null && gT > w.t0 && gT < leaveT) camWins.push({ t0: w.t0, t1: gT, ex: [], lobby: true, door: true }, { t0: gT, t1: leaveT, ex: [], lobby: true });
+    else camWins.push({ t0: w.t0, t1: leaveT, ex: [], lobby: true, door: true });
+    camWins.push({ t0: leaveT, t1: w.t1, ex: [w.stop], follow: true }); return; }
+  const mv = moveNotes.find(m => m.t >= w.t0 && m.t < w.t1);
+  camWins.push({ t0: w.t0, t1: mv ? mv.t : w.t1, ex: [w.stop] });
+  if (mv) camWins.push({ t0: mv.t, t1: w.t1, ex: [w.stop, mv.to], follow: true });
+});
+const views = camWins.map(w => {
+  const X = [], Y = [];
+  w.ex.forEach(id => { const e = ex[id]; X.push(e.x - e.radius, e.x + e.radius); Y.push(e.y - e.radius, e.y + e.radius + 0.5); });
+  tracks.filter(r => r.t >= w.t0 && r.t < w.t1).forEach(r => { r.visitors.forEach(v => { X.push(v.x); Y.push(v.y); }); X.push(r.robot.x); Y.push(r.robot.y); });
+  if (w.lobby && place) { X.push(place.desk[0] - place.desk[2] / 2); Y.push(place.desk[1] + place.desk[3] / 2 + 0.5);
+    if (w.door) { X.push(place.door[0] - place.door[2] / 2, place.door[0] + place.door[2] / 2); Y.push(place.door[1] - 0.3); } }
+  let x0 = Math.min(...X) - pad, x1 = Math.max(...X) + pad, y0 = Math.min(...Y) - pad, y1 = Math.max(...Y) + pad;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  let w_ = x1 - x0, h_ = y1 - y0;
+  if (w_ / h_ < ASPECT) w_ = h_ * ASPECT; else h_ = w_ / ASPECT;
+  return { minX: cx - w_ / 2, maxX: cx + w_ / 2, minY: cy - h_ / 2, maxY: cy + h_ / 2, lobby: !!w.lobby, follow: !!w.follow };
+});
+function fitBox(X, Y, minH) {
+  let x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  let w_ = x1 - x0, h_ = Math.max(y1 - y0, minH);
+  if (w_ / h_ < ASPECT) w_ = h_ * ASPECT; else h_ = w_ / ASPECT;
+  return { minX: cx - w_ / 2, maxX: cx + w_ / 2, minY: cy - h_ / 2, maxY: cy + h_ / 2 };
+}
+function followBox(t, w) {   // walks (to stop 1, between stops): frame the robot, the group and where they are going (smoothed over +-1.5 s)
+  const X = [], Y = [], dest = ex[w.ex[w.ex.length - 1]];
+  if (dest) { X.push(dest.x - dest.radius - 0.6, dest.x + dest.radius + 0.6); Y.push(dest.y - dest.radius - 0.4, dest.y + dest.radius + 0.9); }
+  for (const r of tracks) { if (r.t < Math.max(w.t0, t - 1.5)) continue; if (r.t > Math.min(w.t1, t + 1.5)) break;
+    r.visitors.forEach(v => { X.push(v.x - 1.2, v.x + 1.2); Y.push(v.y - 1.2, v.y + 1.2); }); X.push(r.robot.x - 1.2, r.robot.x + 1.2); Y.push(r.robot.y - 1.2, r.robot.y + 1.2); }
+  return X.length > 2 ? fitBox(X, Y, 6) : null;
+}
+const vlerp = (p, v, u) => { const e = u * u * (3 - 2 * u); return { minX: lerp(p.minX, v.minX, e), maxX: lerp(p.maxX, v.maxX, e), minY: lerp(p.minY, v.minY, e), maxY: lerp(p.maxY, v.maxY, e) }; };
+const PAN_S = 3;   // sim seconds to pan/zoom between views
+let rightPad = 0, minX, maxX, minY, maxY, W, H, inLobby, inFollow, K;
+const px = x => ((x - minX) * S).toFixed(1), py = y => ((maxY - y) * S).toFixed(1);
+const map = document.getElementById("map");
+function setView(t) {
+  let i = 0;
+  camWins.forEach((w, j) => { if (w.t0 <= t) i = j; });
+  const w = camWins[i];
+  let v = views[i];
+  if (w.follow) {
+    v = followBox(t, w) || v;
+    if (i > 0 && t - w.t0 < 1) v = vlerp(views[i - 1], v, t - w.t0);
+    if (i + 1 < views.length && w.t1 - t < PAN_S) v = vlerp(views[i + 1], v, Math.max(0, (w.t1 - t) / PAN_S));
+  } else if (i > 0 && !camWins[i - 1].follow && t - w.t0 < PAN_S) v = vlerp(views[i - 1], v, (t - w.t0) / PAN_S);
+  ({ minX, maxX, minY, maxY } = v); inLobby = views[i].lobby; inFollow = !!w.follow;
+  W = (maxX - minX) * S; H = (maxY - minY) * S; K = W / MAP_W;     // K: viewBox units per screen pixel
+  map.setAttribute("viewBox", `0 0 ${W.toFixed(1)} ${H.toFixed(1)}`);
+}
+const fs = p => (p * K).toFixed(1);
+function targetXY(target, vis) {
+  if (!target || target === "robot") return null;
+  const [k, id] = target.split(":");
+  if (k === "visitor") { const v = vis.find(v => v.id === id); return v ? [v.x, v.y] : null; }
+  if (k === "feature" && feat[id]) return [feat[id].x, feat[id].y];
+  if (k === "exhibit" && ex[id]) return [ex[id].x, ex[id].y];
+  return null;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const txt = (x, y, size, body, extra = "") => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${fs(size)}" ${extra}>${body}</text>`;
+const halo = () => `stroke="${MAP_BG}" stroke-width="${fs(4)}" paint-order="stroke"`;
+
+// ------------------------------------------------------------------ map
+function drawMap(t, sec, focusW, showBands) {
+  setView(t);
+  const stop = ex[stopIdAt(t)];
+  const fr = trackAt(t), vis = fr.visitors, rob = fr.robot, act = activeEvents(t);
+  const has = (id, k) => act.some(e => e.track_id === id && e.kind === k);
+  const behind = id => act.some(e => e.track_id === id && e.kind === "barrier" && String(e.reason).includes("falling behind"));
+  let s = `<rect width="100%" height="100%" fill="${MAP_BG}"/>`;
+  for (let gx = Math.ceil(minX); gx <= maxX; gx++) s += `<line x1="${px(gx)}" y1="0" x2="${px(gx)}" y2="${H}" stroke="#ece9e2" stroke-width="${fs(1)}"/>`;
+  for (let gy = Math.ceil(minY); gy <= maxY; gy++) s += `<line x1="0" y1="${py(gy)}" x2="${W}" y2="${py(gy)}" stroke="#ece9e2" stroke-width="${fs(1)}"/>`;
+  if (!inLobby) s += `<circle cx="${px(stop.x)}" cy="${py(stop.y)}" r="${(1.8 * S).toFixed(1)}" fill="none" stroke="#d9e6f5" stroke-width="${(1.6 * S).toFixed(1)}" opacity=".55"/>`;
+  const inView = e => e.x >= minX && e.x <= maxX && e.y >= minY && e.y <= maxY;
+  if (inLobby && place) s += txt(W / 2, fs(32), 18, `↑ gallery: ${esc(stop.name)} <tspan font-weight="400" fill="${MAP_MUTED}">${Math.hypot(stop.x - place.desk[0], stop.y - place.desk[1]).toFixed(0)} m</tspan>`, `text-anchor="middle" font-weight="600" fill="${MAP_INK}"`);
+  let nl = 0, nr = 0;
+  if (!inLobby) for (const e of D.gallery.exhibits.filter(e => !inView(e))) {
+    const right = e.x > (minX + maxX) / 2, row = right ? nr++ : nl++, y = (30 + row * 26 + (right ? rightPad : 0)) * K;
+    const d = Math.hypot(e.x - rob.x, e.y - rob.y).toFixed(1), x = right ? W - 16 * K : 16 * K;
+    s += txt(x, y, 18, `${right ? "" : "← "}${esc(e.name)} <tspan font-weight="400" fill="${MAP_MUTED}">${d} m</tspan>${right ? " →" : ""}`, `text-anchor="${right ? "end" : "start"}" font-weight="600" fill="${MAP_INK}"`);
+  }
+  for (const e of D.gallery.exhibits.filter(inView)) {
+    const cur = e.id === stop.id && !inLobby;
+    s += `<circle cx="${px(e.x)}" cy="${py(e.y)}" r="${(e.radius * S).toFixed(1)}" fill="${cur ? "#efe6d2" : "#f0eeea"}" stroke="${cur ? "#b08d4a" : "#c9c4ba"}" stroke-width="${fs(2)}"/>`;
+    s += txt(px(e.x), +py(e.y) - e.radius * S - 8 * K, 18, esc(e.name), `text-anchor="middle" font-weight="600" fill="${MAP_INK}" ${halo()}`);
+    for (const f of e.features) { const q = 4.5 * K; s += `<rect x="${(+px(f.x) - q).toFixed(1)}" y="${(+py(f.y) - q).toFixed(1)}" width="${(2 * q).toFixed(1)}" height="${(2 * q).toFixed(1)}" transform="rotate(45 ${px(f.x)} ${py(f.y)})" fill="#b08d4a"/>`; }
+  }
+  if (ENC && place && (t < 0 || inView({ x: place.desk[0], y: place.desk[1] }))) {
+    const [dx, dy, dw, dh] = place.desk, [ox, oy, ow] = place.door;
+    s += `<rect x="${px(dx - dw / 2)}" y="${py(dy + dh / 2)}" width="${(dw * S).toFixed(1)}" height="${(dh * S).toFixed(1)}" rx="${fs(6)}" fill="#e9dfcf" stroke="#b08d4a" stroke-width="${fs(2)}"/>`;
+    s += txt(px(dx), +py(dy + dh / 2) - 8 * K, 17, "Reception", `text-anchor="middle" font-weight="600" fill="${MAP_INK}"`);
+    s += `<line x1="${px(ox - ow / 2)}" y1="${py(oy)}" x2="${px(ox + ow / 2)}" y2="${py(oy)}" stroke="#8a867d" stroke-width="${fs(7)}" stroke-linecap="round"/>`;
+    s += txt(px(ox), +py(oy) - 10 * K, 17, "Entrance", `text-anchor="middle" font-weight="600" fill="${MAP_MUTED}"`);
+  }
+  if (!inLobby && !inFollow) for (const v of vis) if (!v.los_exhibit && v.detected !== false)
+    s += `<line x1="${px(v.x)}" y1="${py(v.y)}" x2="${px(stop.x)}" y2="${py(stop.y)}" stroke="#e76f51" stroke-width="${fs(2)}" stroke-dasharray="${fs(6)} ${fs(5)}" opacity=".8"/>`;
+  const g = gazeAt(t), gxy = g && targetXY(g.args.target, vis);
+  if (gxy) s += `<line x1="${px(rob.x)}" y1="${py(rob.y)}" x2="${px(gxy[0])}" y2="${py(gxy[1])}" stroke="#2f6fdf" stroke-width="${fs(2)}" opacity=".45"/>`;
+  // companion clusters as perception sees them (encounter: group_status known)
+  const known = {};
+  for (const v of vis) if (v.group_status === "known") (known[v.cluster] = known[v.cluster] || []).push(v);
+  for (const grp of Object.values(known)) if (grp.length > 1) {
+    const gx = grp.reduce((a, v) => a + v.x, 0) / grp.length, gy = grp.reduce((a, v) => a + v.y, 0) / grp.length;
+    const rr = Math.max(...grp.map(v => Math.hypot(v.x - gx, v.y - gy))) + 0.45;
+    s += `<circle cx="${px(gx)}" cy="${py(gy)}" r="${(rr * S).toFixed(1)}" fill="none" stroke="${colorOf(grp[0].id)}" stroke-width="${fs(2.5)}" stroke-dasharray="${fs(8)} ${fs(5)}"/>`;
+  }
+  const pulse = 0.5 + 0.5 * Math.sin(sec * 2 * Math.PI / 1.1);
+  const top = [];   // labels drawn after all visitors
+  for (const v of vis) {
+    const X = +px(v.x), Y = +py(v.y), r = 0.22 * S;
+    if (v.detected === false) { s += `<circle cx="${X}" cy="${Y}" r="${r}" fill="#e6e4df" stroke="#b9b6ae" stroke-width="${fs(2.5)}"/>`; continue; }
+    const c = v.group_status === "unknown" ? "#7a7f87" : colorOf(v.id);
+    const fw = focusW[v.id] || 0;
+    if (fw > 0) {
+      const rr = r + (12 + 5 * pulse) * K;
+      s += `<circle cx="${X}" cy="${Y}" r="${(rr + 8 * K).toFixed(1)}" fill="${FOCUS}" opacity="${(0.10 * fw).toFixed(3)}"/>`;
+      s += `<circle cx="${X}" cy="${Y}" r="${rr.toFixed(1)}" fill="none" stroke="${FOCUS}" stroke-width="${fs(3.5)}" opacity="${(fw * (0.65 + 0.35 * pulse)).toFixed(3)}"/>`;
+      const others = vis.filter(o => o !== v && o.detected !== false).map(o => [+px(o.x), +py(o.y)]);
+      const crowdedV = vis.some(o => o !== v && o.detected !== false && o.y > v.y && Math.abs(o.x - v.x) < 0.8 && Math.hypot(o.x - v.x, o.y - v.y) < 0.95);
+      const cands = [[-1, 1], [-1, -1], [1, 1], [1, -1], [-1.25, 0.25], [1.25, 0.25], [0, 1.45]].filter(([cx, cy]) => crowdedV ? !(cx > 0 && cy > 0) && !(cy > 1) : cy >= 0);
+      let best = cands[0], bd = -1;
+      for (const [cx, cy] of cands) { const lx = X + cx * (rr + 10 * K), ly = Y + cy * (rr + 6 * K);
+        const d = Math.min(Infinity, ...others.map(([ox, oy]) => Math.hypot(ox - lx, oy - ly)));
+        if (d > bd + 1e-6) { bd = d; best = [cx, cy]; } }
+      const anchor = best[0] < 0 ? "end" : best[0] > 0 ? "start" : "middle";
+      top.push(`<g opacity="${fw.toFixed(3)}">` + txt(X + best[0] * (rr * 0.75 + 4 * K), Y + best[1] * rr * 0.75 + 8 * K, 22, v.id, `text-anchor="${anchor}" font-weight="800" fill="${FOCUS}" ${halo()}`) + `</g>`);
+    }
+    if (has(v.id, "excluded")) s += `<circle cx="${X}" cy="${Y}" r="${(r + 9 * K).toFixed(1)}" fill="#d6282822" stroke="#d62828" stroke-width="${fs(3)}"/>`;
+    else if (has(v.id, "barrier")) s += `<circle cx="${X}" cy="${Y}" r="${(r + 7 * K).toFixed(1)}" fill="none" stroke="#e76f51" stroke-width="${fs(2)}" stroke-dasharray="${fs(4)} ${fs(4)}"/>`;
+    const hx = X + Math.cos(v.head_yaw) * 0.55 * S, hy = Y - Math.sin(v.head_yaw) * 0.55 * S;
+    s += `<line x1="${X}" y1="${Y}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${c}" stroke-width="${fs(2.5)}" stroke-linecap="round" opacity=".8"/>`;
+    s += `<circle cx="${X}" cy="${Y}" r="${r}" fill="${v.in_formation ? c : "#ffffff"}" stroke="${c}" stroke-width="${fs(3)}"/>`;
+    s += txt(X, Y + 5 * K, 15, v.id, `text-anchor="middle" font-weight="700" fill="${v.in_formation ? "#fff" : c}"`);
+    if (v.speaking) {   // speech bubble
+      const bx = X + r + 4 * K, by = Y - r - 4 * K, bw = 22 * K, bh = 15 * K;
+      s += `<path d="M${bx.toFixed(1)} ${(by + bh).toFixed(1)} l${(4 * K).toFixed(1)} ${(-5 * K).toFixed(1)}" stroke="${MAP_INK}" stroke-width="${fs(1.5)}"/><rect x="${bx.toFixed(1)}" y="${(by - bh / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="${fs(5)}" fill="#fff" stroke="${MAP_INK}" stroke-width="${fs(1.5)}"/>` +
+        [0, 1, 2].map(i => `<circle cx="${(bx + (6 + 5 * i) * K).toFixed(1)}" cy="${by.toFixed(1)}" r="${fs(1.6)}" fill="${MAP_INK}"/>`).join("");
+    }
+    if (showBands && v.age_band) top.push(txt(X, Y + r + 18 * K, 14, `${v.age_band} ${(+v.age_conf).toFixed(2)}`, `text-anchor="middle" fill="${MAP_MUTED}" ${halo()}`));
+    const PRI = ["bid", "excluded", "behind", "uptake", "no_uptake", "point_ask", "linger", "approach", "drift", "fatigue", "barrier"];
+    const on = k => k === "behind" ? behind(v.id) : k === "barrier" ? has(v.id, "barrier") && !behind(v.id)
+      : k === "uptake" ? upNotes.some(n => n.track_id === v.id && n.note === "uptake" && n.t <= t && t < n.t + 6)
+      : k === "no_uptake" ? upNotes.some(n => n.track_id === v.id && n.note === "no uptake" && n.t <= t && t < n.t + 6) : has(v.id, k);
+    const badges = PRI.filter(on).slice(0, 2);
+    if (badges.length) {
+      const lab = k => k === "uptake" ? "✓ uptake" : k === "no_uptake" ? "✗ no uptake" : k.replace("_", "/");
+      const crowded = vis.some(o => o !== v && o.detected !== false && o.y > v.y && Math.abs(o.x - v.x) < 0.8 && Math.hypot(o.x - v.x, o.y - v.y) < 0.95);
+      if (crowded) top.push(txt(X + r + 6 * K, Y + r + 12 * K, 17, badges.map((k, i) => `<tspan fill="${KIND[k]}">${i ? " · " : ""}${lab(k)}</tspan>`).join(""), `text-anchor="start" font-weight="700" ${halo()}`));
+      else top.push(txt(X, Y - r - 10 * K, 17, badges.map((k, i) => `<tspan fill="${KIND[k]}">${i ? " · " : ""}${lab(k)}</tspan>`).join(""), `text-anchor="middle" font-weight="700" ${halo()}`));
+    }
+  }
+  // robot
+  const RX = +px(rob.x), RY = +py(rob.y), R = 0.3 * S, a = rob.yaw;
+  const pt = (ang, rr) => `${(RX + Math.cos(ang) * rr).toFixed(1)},${(RY - Math.sin(ang) * rr).toFixed(1)}`;
+  s += `<polygon points="${pt(a, R * 1.35)} ${pt(a + 2.4, R)} ${pt(a - 2.4, R)}" fill="#2b2f33" stroke="#fff" stroke-width="${fs(2)}"/>`;
+  s += txt(RX, RY + R + 20 * K, 15, "robot", `text-anchor="middle" font-weight="600" fill="${MAP_INK}" ${halo()}`);
+  if (sayingAt(t)) {   // speaker waves
+    const sx = RX + R + 6 * K, sy = RY - R;
+    s += [8, 14, 20].map(rr => `<path d="M${(sx + rr * K * 0.5).toFixed(1)} ${(sy - rr * K * 0.7).toFixed(1)} A${fs(rr)} ${fs(rr)} 0 0 1 ${(sx + rr * K * 0.5).toFixed(1)} ${(sy + rr * K * 0.7).toFixed(1)}" fill="none" stroke="${FOCUS}" stroke-width="${fs(2.5)}" stroke-linecap="round"/>`).join("");
+  }
+  s += top.join("");
+  s += `<line x1="${fs(16)}" y1="${(H - 16 * K).toFixed(1)}" x2="${(16 * K + S).toFixed(1)}" y2="${(H - 16 * K).toFixed(1)}" stroke="${MAP_MUTED}" stroke-width="${fs(2.5)}"/>` +
+    txt(16 * K + S / 2, H - 23 * K, 14, "1 m", `text-anchor="middle" fill="${MAP_MUTED}"`);
+  map.innerHTML = s;
+}
+
+// ------------------------------------------------------------------ caption + profile strip
+const shortReason = r => String(r).replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*\([^)]*\)/g, "");
+const prettyT = tg => { const [k, id] = String(tg).split(":"); return k === "visitor" ? id : k === "exhibit" ? exName(id) : k === "feature" ? shortFeat(id) : tg; };
+const a2s = a => a.kind === "gaze_at" ? `gaze → ${prettyT(a.args.target)}` : a.kind === "turn_body" ? "turn" : a.kind === "step_to" ? `walk to ${(ex[a.args.to] || {}).name || ""}` :
+  a.kind === "pause" ? `pause ${a.args.s} s` : a.kind.replace("_", " ");
+function drawCaption(t) {
+  const sp = sayingAt(t);
+  let last = null;
+  for (const a of actions) { if (a.t > t) break;
+    if (a.kind !== "say_to_group" && (a.kind !== "gaze_at" || a.reason.startsWith("excluded")) && !(a.kind === "gaze_at" && last && last.t === a.t)) last = a; }
+  const does = last && t - last.t < 15 ? `Robot does: <b>${esc(a2s(last))}</b> · ${esc(shortReason(last.reason))}` : "";
+  document.getElementById("say").innerHTML = sp
+    ? `<span class="tag" style="background:${SAY[sayType(sp)]}">${SAYNAME[sayType(sp)] || "says"}</span>${esc(sp.args.text)}`
+    : `<span class="quiet">(quiet)</span>` + (does ? `<span class="quietdoes"> · ${does}</span>` : "");
+  const vs = said.find(a => a.t <= t && t < a.t + a.duration_s + 1.5);
+  let line = "";
+  if (vs) line = `<b style="color:${colorOf(vs.track_id)}">${vs.track_id}</b> (simulated visitor): “${esc(vs.text)}”` +
+    (vs.layers && vs.layers.length ? ` <span>→ kept as a guess: ${esc(vs.layers.join(", "))}</span>` : "");
+  else if (sp) line = does;
+  document.getElementById("cap2").innerHTML = line || "&nbsp;";
+}
+const shortEx = id => String(id).replace(/_/g, " "), shortFeat = id => ((feat[id] || {}).name || id.split(".").pop()).toLowerCase();
+const chipName = l => l.kind === "exhibit_interest" ? shortEx(l.target) : l.kind === "feature_interest" ? shortFeat(l.target)
+  : l.kind === "depth" ? "depth · " + shortEx(l.target) : l.kind + ": " + l.target;
+function drawStrip(t, deleted, bands) {
+  const fr = trackAt(t), live = Object.fromEntries(fr.visitors.map(v => [v.id, v]));
+  const { layers, credit } = layersAt(t);
+  document.getElementById("strip").innerHTML = visitorIds.map(id => {
+    const v = live[id] || {};
+    if (v.detected === false) return `<div class="col"><div class="hd" style="color:#b3b0a8">${id}</div><div class="none">not yet detected</div></div>`;
+    const w = credit[id] ? credit[id].weight.toFixed(2) : "1.00";
+    const chips = layers.filter(l => l.track_id === id).map(l => `<span class="chip ${l.status}${l.enc ? " enc" : ""}">${esc(chipName(l))}</span>`).join("");
+    const band = bands && v.age_band ? `<span class="w band">${v.age_band} ${(+v.age_conf).toFixed(2)}</span>` : "";
+    return `<div class="col"><div class="hd" style="color:${colorOf(id)}">${id}<span class="w">w ${w}</span>${band}</div><div class="chips">${chips || '<span class="none">—</span>'}</div></div>`;
+  }).join("") + (deleted > 0 ? `<div id="deleted" style="opacity:${deleted.toFixed(3)}">Tour over: per-visitor state discarded (IDs, profile layers, weights)</div>` : "");
+}
+
+// ------------------------------------------------------------------ overlays (numbers from the log)
+const exName = id => (ex[id] || {}).name || id;
+const fmt = x => String(+(+x).toFixed(2));
+function scoreRows(scores, pick, unit = "") {
+  const ent = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const mx = Math.max(1e-9, ...ent.map(e => e[1]));
+  return ent.map(([k, v]) => `<div class="row${k === pick ? " pick" : ""}"><span>${k === pick ? "→ " : ""}${esc(exName(k))}</span><div class="bar"><i style="width:${(100 * v / mx).toFixed(1)}%"></i></div><b>${fmt(v)}${unit}</b></div>`).join("");
+}
+const firstPlan = plans.find(p => p.next && !p.offer_choice), offerPlan = plans.find(p => p.offer_choice);
+const OVERLAY = {
+  route: t => firstPlan && t >= firstPlan.t - 1e-6 ? `<div class="h">Next stop · weighted confirmed interest</div>${scoreRows(firstPlan.scores, firstPlan.next)}<div class="sub">one vote per person, damped by w for whoever was already served</div>` : "",
+  choice: t => {
+    if (!offerPlan || t < offerPlan.t - 1e-6) return "";
+    const [a, b] = offerPlan.choice;
+    let s = `<div class="h">Next stop · scores tie</div>${scoreRows(offerPlan.scores, null)}<div class="sub">within the closeness margin → offer “${esc(exName(a))} or ${esc(exName(b))}”</div>`;
+    if (choiceRead && t >= choiceRead.t - 1e-6) s += `<div class="sep"></div><div class="h">Where the group turned · weighted seconds</div>${scoreRows(choiceRead.scores, choiceRead.pick, " s")}`;
+    return s;
+  },
+};
+
+// ------------------------------------------------------------------ flowchart
+const flowSvg = document.querySelector("#flow svg");
+const flowEls = flowSvg ? [...flowSvg.querySelectorAll("g.mod[id], g.edge[id]")] : [];
+const flowLines = el => [...el.querySelectorAll(".line")];
+function drawFlow(ba, bb, u, sec) {
+  if (!flowSvg) return;
+  const ids = b => new Set([...(b.modules || []), ...(b.edges || [])]);
+  const A = ids(ba), Bs = ids(bb), dimA = A.size > 0, dimB = Bs.size > 0;
+  const cur = u < 0.5 ? A : Bs;
+  flowSvg.classList.toggle("dim", u < 0.5 ? dimA : dimB);
+  const off = 18 - ((sec % 0.9) / 0.9) * 18;     // the edge "flow" animation, driven by video time
+  for (const el of flowEls) {
+    const oa = !dimA || A.has(el.id) ? 1 : 0.35, ob = !dimB || Bs.has(el.id) ? 1 : 0.35;
+    el.style.opacity = lerp(oa, ob, u).toFixed(3);
+    el.classList.toggle("on", cur.has(el.id));
+    if (el.classList.contains("edge")) flowLines(el).forEach(l => l.style.strokeDashoffset = cur.has(el.id) ? off.toFixed(2) : "");
+  }
+}
+
+// ------------------------------------------------------------------ beat schedule + clock
+let acc = 0;
+const B = V.beats.map(b => { const o = { ...b, start: acc }; acc += (b.play_s || 0) + (b.hold_s || 0); o.end = acc; return o; });
+const DUR = acc;
+window.VIDEO_DURATION = DUR;
+window.BEATS = B.map(b => ({ id: b.id, start: b.start, end: b.end, tag: b.tag, vo: b.vo, card: !!b.card, t0: b.t0, t1: b.t1 }));
+const beatIndex = sec => { for (let i = 0; i < B.length; i++) if (sec < B[i].end) return i; return B.length - 1; };
+function simState(i, sec) {   // -> {t, phase, speed, holdU}
+  const b = B[i], local = sec - b.start;
+  if (b.card) {   // card: borrow the neighbouring sim beat's time for what fades in/out under it
+    const n = B[i + 1] && !B[i + 1].card ? B[i + 1] : null, p = B[i - 1] && !B[i - 1].card ? B[i - 1] : null;
+    return { t: n && (!p || local > (b.end - b.start) / 2) ? n.t0 : p ? p.t1 : (n ? n.t0 : 0), phase: "card", speed: 0, holdU: 0 };
+  }
+  if (b.play_s > 0 && local < b.play_s) return { t: b.t0 + (b.t1 - b.t0) * local / b.play_s, phase: "play", speed: (b.t1 - b.t0) / b.play_s, holdU: 0 };
+  return { t: b.t1, phase: "hold", speed: 0, holdU: b.hold_s > 0 ? (local - (b.play_s || 0)) / b.hold_s : 1 };
+}
+// tag font: shrink once per beat if it would not fit
+const tagFit = {};
+function fitTag(el, text) {
+  el.textContent = text;
+  if (!(text in tagFit)) { let f = 40; el.style.fontSize = f + "px"; while (el.scrollWidth > el.clientWidth && f > 26) { f -= 1; el.style.fontSize = f + "px"; } tagFit[text] = f; }
+  el.style.fontSize = tagFit[text] + "px";
+}
+const progEl = document.getElementById("prog");
+B.forEach(b => { if (b.start > 0) { const d = document.createElement("div"); d.className = "tick"; d.style.left = (100 * b.start / DUR) + "%"; progEl.appendChild(d); } });
+const fmtT = t => (t < 0 ? "−" : "") + Math.abs(t).toFixed(1) + " s";
+
+function renderAt(sec) {
+  sec = Math.max(0, Math.min(DUR - 1e-6, +sec));
+  const i = beatIndex(sec), b = B[i];
+  let ia = i, ib = i, u = 1;
+  if (i > 0 && sec - b.start < XF / 2) { ia = i - 1; ib = i; u = (sec - b.start + XF / 2) / XF; }
+  else if (i < B.length - 1 && b.end - sec < XF / 2) { ia = i; ib = i + 1; u = (sec - b.end + XF / 2) / XF; }
+  if (ia === ib) u = 1;
+  const ba = B[ia], bb = B[ib], mix = (fa, fb) => ia === ib ? fb : lerp(fa, fb, u);
+  const st = simState(i, sec), t = st.t;
+  // focus weights (crossfaded)
+  const focusW = {};
+  visitorIds.forEach(id => { const w = mix((ba.focus || []).includes(id) ? 1 : 0, (bb.focus || []).includes(id) ? 1 : 0); if (w > 0) focusW[id] = w; });
+  const showBands = t < 0 || (b.modules || []).includes("perception");
+  const ovA = OVERLAY[ba.id] ? OVERLAY[ba.id](t) : "", ovB = OVERLAY[bb.id] ? OVERLAY[bb.id](t) : "";
+  const ovEl = document.getElementById("ovbox");
+  const ovHtml = (u < 0.5 ? ovA : ovB) || ovA || ovB;
+  ovEl.innerHTML = ovHtml;
+  ovEl.style.opacity = ovHtml ? mix(ovA ? 1 : 0, ovB ? 1 : 0).toFixed(3) : 0;
+  rightPad = ovHtml ? ovEl.offsetHeight + 4 : 0;
+  drawMap(t, sec, focusW, false);
+  const bands = showBands && t < 0;
+  document.getElementById("striplabel").innerHTML = bands ? 'Profile layers <span class="bandnote">· child/adult = internal estimate, never spoken</span>' : "Profile layers (one per visitor)";
+  drawCaption(t);
+  // tour close: state deleted (from the close note on; or in the second half of a final hold that lands within 1 s of it)
+  let deleted = 0;
+  if (closeNote) {
+    if (t >= closeNote.t) deleted = 1;
+    else if (st.phase === "hold" && b.t1 >= closeNote.t - 1) deleted = Math.max(0, Math.min(1, (st.holdU - 0.4) / 0.08));
+  }
+  drawStrip(t, deleted, bands);
+  // overlays
+  // flowchart
+  drawFlow(ba, bb, ia === ib ? 1 : u, sec);
+  // lower third
+  const tA = document.getElementById("tagA"), tB = document.getElementById("tagB");
+  fitTag(tA, ba.tag || ""); fitTag(tB, bb.tag || "");
+  tA.style.opacity = ia === ib ? 0 : (1 - u).toFixed(3); tB.style.opacity = (ia === ib ? 1 : u).toFixed(3);
+  tA.style.visibility = ba.tag ? "visible" : "hidden"; tB.style.visibility = bb.tag ? "visible" : "hidden";
+  // clock + speed / paused
+  const stopName = t < 0 ? (t < leaveT ? "Encounter · reception" : "Encounter · walk to stop 1") : (() => { const k = stopsList.filter(w => !w.enc && w.t0 <= t).length; const mv = moveNotes.find(m => m.t <= t && t < (stopNotes.find(n => n.t > m.t) || { t: Infinity }).t); return mv ? `Moving to ${exName(mv.to)}` : `Stop ${k} · ${exName(stopIdAt(t))}`; })();
+  document.getElementById("clockt").textContent = `${stopName} · sim ${fmtT(t)}`;
+  const badge = document.getElementById("badge");
+  if (st.phase === "play") { badge.className = "fast"; badge.textContent = "×" + (st.speed < 2 ? st.speed.toFixed(1) : Math.round(st.speed)); }
+  else if (st.phase === "hold") { badge.className = "hold"; badge.textContent = "❚❚ paused"; }
+  else { badge.className = ""; badge.textContent = ""; }
+  document.getElementById("clock").style.visibility = st.phase === "card" ? "hidden" : "visible";
+  document.getElementById("progfill").style.width = (100 * sec / DUR).toFixed(2) + "%";
+  // full-frame card
+  const ca = ba.card ? 1 : 0, cb = bb.card ? 1 : 0, cardOp = mix(ca, cb);
+  const card = document.getElementById("cardlayer");
+  card.style.opacity = cardOp.toFixed(3);
+  const cc = (bb.card && (u >= 0.5 || !ba.card)) ? bb.card : ba.card || bb.card;
+  if (cc) { document.getElementById("cti").textContent = cc.title || ""; document.getElementById("csu").textContent = cc.sub || ""; document.getElementById("cfo").textContent = cc.foot || ""; }
+  return { sec, beat: b.id, t, phase: st.phase };
+}
+window.renderAt = renderAt;
+
+// ------------------------------------------------------------------ live viewing: scale to fit, ?autoplay=1, ?beat=, ?sec=
+const stage = document.getElementById("stage");
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px, ${(innerHeight - 1080 * k) / 2}px) scale(${k})`; }
+addEventListener("resize", fit); fit();
+const Q = new URLSearchParams(location.search);
+let startSec = +(Q.get("sec") || 0);
+if (Q.get("beat")) { const bt = B.find(x => x.id === Q.get("beat")); if (bt) startSec = bt.start; }
+renderAt(startSec);
+if (Q.get("autoplay")) {
+  let base = performance.now() - startSec * 1000, paused = false, pausedAt = startSec;
+  const now = () => paused ? pausedAt : (performance.now() - base) / 1000;
+  const jump = s => { s = Math.max(0, Math.min(DUR - 1e-3, s)); base = performance.now() - s * 1000; pausedAt = s; renderAt(s); };
+  addEventListener("keydown", e => {
+    if (e.code === "Space") { e.preventDefault(); if (paused) { paused = false; base = performance.now() - pausedAt * 1000; } else { pausedAt = now(); paused = true; } }
+    if (e.code === "ArrowRight") { const i = beatIndex(now()); if (i + 1 < B.length) jump(B[i + 1].start); }
+    if (e.code === "ArrowLeft") { const s = now(), i = beatIndex(s); jump(s - B[i].start > 0.5 ? B[i].start : B[Math.max(0, i - 1)].start); }
+  });
+  const loop = () => { const s = now(); renderAt(s); if (s < DUR) requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

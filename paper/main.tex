@@ -1,0 +1,615 @@
+%%
+%% This is file `sigconf.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% samples.dtx  (with options: `all,proceedings,sigconf')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from sigconf.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file samples.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+%%
+%%
+%% Commands for TeXCount
+%TC:macro \cite [option:text,text]
+%TC:macro \citep [option:text,text]
+%TC:macro \citet [option:text,text]
+%TC:envir table 0 1
+%TC:envir table* 0 1
+%TC:envir tabular [ignore] word
+%TC:envir displaymath 0 word
+%TC:envir math 0 word
+%TC:envir comment 0 0
+%%
+%% The first command in your LaTeX source must be the \documentclass
+%% command.
+%%
+%% For submission and review of your manuscript please change the
+%% command to \documentclass[manuscript, screen, review]{acmart}.
+%%
+%% When submitting camera ready or to TAPS, please change the command
+%% to \documentclass[sigconf]{acmart} or whichever template is required
+%% for your publication.
+%%
+%%
+\documentclass[sigconf]{acmart}
+%%
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+%% Rights management information.  This information is sent to you
+%% when you complete the rights form.  These commands have SAMPLE
+%% values in them; it is your responsibility as an author to replace
+%% the commands and values with those provided to you when you
+%% complete the rights form.
+\setcopyright{acmlicensed}
+\copyrightyear{2018}
+\acmYear{2018}
+\acmDOI{XXXXXXX.XXXXXXX}
+%% These commands are for a PROCEEDINGS abstract or paper.
+\acmConference[Conference acronym 'XX]{Make sure to enter the correct
+  conference title from your rights confirmation email}{June 03--05,
+  2018}{Woodstock, NY}
+%%
+%%  Uncomment \acmBooktitle if the title of the proceedings is different
+%%  from ``Proceedings of ...''!
+%%
+%%\acmBooktitle{Woodstock '18: ACM Symposium on Neural Gaze Detection,
+%%  June 03--05, 2018, Woodstock, NY}
+\acmISBN{978-1-4503-XXXX-X/2018/06}
+
+
+%%
+%% Submission ID.
+%% Use this when submitting an article to a sponsored event. You'll
+%% receive a unique submission ID from the organizers
+%% of the event, and this ID should be used as the parameter to this command.
+%%\acmSubmissionID{123-A56-BU3}
+
+%%
+%% For managing citations, it is recommended to use bibliography
+%% files in BibTeX format.
+%%
+%% You can then either use BibTeX with the ACM-Reference-Format style,
+%% or BibLaTeX with the acmnumeric or acmauthoryear sytles, that include
+%% support for advanced citation of software artefact from the
+%% biblatex-software package, also separately available on CTAN.
+%%
+%% Look at the sample-*-biblatex.tex files for templates showcasing
+%% the biblatex styles.
+%%
+%%
+%% The majority of ACM publications use numbered citations and
+%% references.  The command \citestyle{authoryear} switches to the
+%% "author year" style.
+%%
+%% If you are preparing content for an event
+%% sponsored by ACM SIGGRAPH, you must use the "author year" style of
+%% citations and references.
+%% Uncommenting
+%% the next command will enable that style.
+%%\citestyle{acmauthoryear}
+
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+%%
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+\title{Opportunity, not attention: a fair guide robot for one-off tour groups}
+
+%%
+%% The "author" command and its associated commands are used to define
+%% the authors and their affiliations.
+%% Of note is the shared affiliation of the first two authors, and the
+%% "authornote" and "authornotemark" commands
+%% used to denote shared contribution to the research.
+\author{Joey Sehan Back}
+\authornote{Both authors contributed equally to this research.}
+\email{jsback@andrew.cmu.edu}
+\orcid{0009-0006-0872-4232}
+\correspondingauthor
+\authornotemark[1]
+\affiliation{%
+  \institution{Carnegie Mellon University}
+  \city{Pittsburgh}
+  \state{Pennsylvania}
+  \country{USA}
+}
+
+\author{Junhu Song}
+\email{json941@aucklanduni.ac.nz}
+\orcid{1234-5678-9012}
+\correspondingauthor
+\authornotemark[1]
+\affiliation{%
+  \institution{Univeristy of Auckland}
+  \city{Auckland}
+  \country{New Zealand}
+}
+
+
+%%
+%% By default, the full list of authors will be used in the page
+%% headers. Often, this list is too long, and will overlap
+%% other information printed in the page headers. This command allows
+%% the author to define a more concise list
+%% of authors' names for this purpose.
+\renewcommand{\shortauthors}{Trovato et al.}
+
+%%
+%% The abstract is a short summary of the work to be presented in the
+%% article.
+\begin{abstract}
+
+A guide robot leading a tour group has one voice and many listeners. Left to itself, a
+group tour drifts toward whoever is loudest or closest: quiet visitors are either
+ignored or, when the guide tries to draw them out, put on the spot in front of
+strangers. Museum robots that adapt to visitors typically do so by tracking
+engagement, which rewards those who already signal most. Here we propose that a guide
+should instead protect each visitor's \emph{opportunity} to steer the tour, and only
+then choose what is best for the group (``average without misery''). Visitors steer
+through natural behavior such as lingering or stepping closer, and the robot's guesses
+about them are small, additive and reversible. Crucially, the robot distinguishes the
+\emph{excluded}, who signal a wish to join but face a barrier, from the
+\emph{reserved}, who prefer to watch quietly, and acts only for the former, by fixing
+the barrier rather than naming the person. We implement this design as a rule-based
+software prototype with a perception-driven opening (tour-scoped IDs, companion
+clusters, a coarse child/adult band, and small talk with the whole group) and a replay
+visualizer, set in a museum gallery \todo{name the museum} and run on simulated groups.
+Against a fixed-tour baseline and an engagement-maximizing baseline, only our design
+resolves an excluded child's exclusion. These results are illustrative, since both
+visitors and perception are simulated, but they show how a guide can be fair to a
+group without singling anyone out.
+\end{abstract}
+
+%%
+%% The code below is generated by the tool at http://dl.acm.org/ccs.cfm.
+%% Please copy and paste the code instead of the example below.
+%%
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>00000000.0000000.0000000</concept_id>
+  <concept_desc>Do Not Use This Code, Generate the Correct Terms for Your Paper</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>00000000.00000000.00000000</concept_id>
+  <concept_desc>Do Not Use This Code, Generate the Correct Terms for Your Paper</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>00000000.00000000.00000000</concept_id>
+  <concept_desc>Do Not Use This Code, Generate the Correct Terms for Your Paper</concept_desc>
+  <concept_significance>100</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>00000000.00000000.00000000</concept_id>
+  <concept_desc>Do Not Use This Code, Generate the Correct Terms for Your Paper</concept_desc>
+  <concept_significance>100</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Do Not Use This Code~Generate the Correct Terms for Your Paper}
+\ccsdesc[300]{Do Not Use This Code~Generate the Correct Terms for Your Paper}
+\ccsdesc{Do Not Use This Code~Generate the Correct Terms for Your Paper}
+\ccsdesc[100]{Do Not Use This Code~Generate the Correct Terms for Your Paper}
+
+%%
+%% Keywords. The author(s) should pick words that accurately describe
+%% the work being presented. Separate the keywords with commas.
+\keywords{Do, Not, Use, This, Code, Put, the, Correct, Terms, for,
+  Your, Paper}
+
+%%
+%% This command processes the author and affiliation and title
+%% information and builds the first part of the formatted document.
+\maketitle
+
+
+%% Body of the museum SDC paper with all internal decision tags ([D..], [P..], [Q..]) removed.
+%% Replace everything in your .tex from \section{Introduction} to \end{document} with this file's content.
+%% The preamble, title, authors and abstract are NOT in this file.
+
+\section{Introduction}
+Anyone who has joined a guided tour knows the visitor who answers every question
+before anyone else has drawn breath, and the child at the back who never gets to ask
+theirs. A guide has one voice and many listeners, and whatever it does with that voice
+favors someone. How should a robot guide share it?
+
+To see why this is hard, picture a tour gathering at the entrance to a maritime
+gallery. A parent stands with their child, who has ended up behind them, where they see
+least and are seen least. One adult is content to watch quietly. Another has a question
+ready for every exhibit. Someone else's eyes keep drifting from the first exhibit to
+the ship model in the next case. Each of them came for a different
+reason~\cite{falk2009}, and the guide will never see any of them again.
+
+Two obvious strategies both fail this group. A guide that follows whoever is loudest or
+closest serves the questioner and loses the child. A guide that tries to draw quiet
+visitors out does little better: it puts the child on the spot in front of
+strangers~\cite{dietrich2023}, and it presses the quiet adult, for whom watching is a
+perfectly good way to visit~\cite{falk2009}. Neither is fair to the group.
+
+Few museum robots handle groups at all~\cite{hellou2022}. The closest concept adapts to
+individual engagement~\cite{lin2024}, which is in effect a refined version of the first
+strategy: engagement can diverge from benefit, and it offers no guarantee for the
+visitor who is being crowded out. And because tour groups are one-off, the robot cannot
+lean on stored profiles; it must read each group from behavior within a single visit.
+
+Here we propose that a guide robot should treat fairness as a matter of
+\emph{opportunity} rather than attention. The robot first gives every visitor a floor
+of opportunity to take part, and only then chooses what is best for the group
+(``average without misery''), steering by natural behavior rather than by questions.
+Two distinctions make this work. First, the robot separates the \emph{excluded}
+visitor, who is trying to join but faces a barrier, from the \emph{reserved} visitor,
+who is not trying to, and helps only the former. Second, it treats everything it infers
+about a visitor as a small, reversible guess, tested by adding content rather than
+taking any away, so that being wrong is cheap.
+
+In what follows, we describe the setting and the people the robot serves, and derive
+our design goals from them. We then walk through the interaction at three
+timescales (opening the tour, each stop, and the moves between stops) and show how a
+single scoring rule carries our principles. Finally, we run a prototype on simulated
+groups, compare it with two baselines, and examine how the design fails.
+
+\section{Scenario, Setting and Stakeholders}
+The robot works in a fictional maritime gallery, which follows an
+invented ship, the \emph{Marigold}, across four stops: a ship's figurehead, a ship
+model, a compass and a sea chest. We assume the gallery is step-free and the tour runs
+in one shared language. The group from our introduction gathers at the gallery
+entrance, where the robot meets it.
+
+\textbf{One visit, no memory.} What most distinguishes this setting is that every
+encounter is one-off. Some visitors may have toured before, and the robot asks, but it
+recognizes no one across visits: all per-visitor state is discarded when the tour ends,
+so there are no stored profiles or identities. Unlike robots that remember returning
+visitors~\cite{shiomi2007,iio2020}, ours must form, test and discard its picture of
+each visitor within a single tour.
+
+\textbf{Visitors come with companions and motives.} Groups are mixed in age and arrive
+with companions, and visitors experience exhibits through those
+companions~\cite{vomlehn2001}. They also come for different reasons~\cite{falk2009}.
+Explorers follow their own curiosity, facilitators (often parents) manage the visit for
+others, and rechargers want to be left alone. In our group, the parent is a facilitator
+and the quiet adult a recharger. Children may end up behind adults, as ours has, where
+they see and are seen least.
+
+\textbf{The space is shared.} The gallery is public: crowding, blocked sightlines and
+narration spilling onto people nearby are normal~\cite{rhee2024}. Other visitors in the
+gallery who are not on the tour share the space, so the robot keeps its effects local
+and never comments on them. Museum staff also work in it and own the content: the robot
+draws only on a curated library and never improvises facts. \todo{one line on staff
+role: content authoring, oversight?}
+
+\section{Design Goals and Constraints}
+What should success mean for this group? The obvious answer is engagement, and it is
+the one we reject. An engagement-maximizing robot would count each of the questioner's
+questions as a win and the child's silence as nothing to act on. Engagement can diverge
+from benefit~\cite{masterson2026}, and the reward an adaptive robot optimizes shapes
+what it learns~\cite{song2026}.
+
+\textbf{Goal: empowerment over engagement.} We instead ask the robot to keep each
+visitor's opportunity to steer high, and measure success by \emph{steering uptake}: the
+share of a visitor's signals that the robot visibly acts on. Five principles follow.
+Every robot move is \emph{additive}: it never removes content, so no one loses what
+they came for. Every guess is \emph{reversible}. The lightest guesses come first,
+because early bias hurts fairness most~\cite{claure2026}. The group objective is
+\emph{inclusive}: a floor for everyone, then the best for the group. And steering is
+\emph{legible}, so visitors can see that the robot responded.
+
+\textbf{Social constraints.} Three social rules bound how the robot may pursue this
+goal. It never singles out a visitor in front of strangers~\cite{dietrich2023}. It
+treats quiet as a legitimate way to visit~\cite{falk2009}. And it lets no one visitor
+capture it~\cite{brscic2015,chang2021}. Put simply, the child must be helped without
+being named, the quiet adult must be left alone, and the questioner must not run the
+tour.
+
+\textbf{Ethical constraints.} Cues are behavioral. The only appearance estimate is a
+coarse child/adult band that can abstain and only seeds baselines~\cite{buolamwini2018}.
+Face embeddings stay in memory for re-identification during the encounter and are
+wiped when it ends. The system keeps tracks and events only, with no video, and all
+per-visitor state is discarded at tour end, including anything a visitor says about
+earlier visits. Nothing carries over to a later visit.
+
+\textbf{Practical constraints.} Perception of groups is noisy, so the design must
+tolerate misreads. We do not run a vision-language model in the live
+loop~\cite{shi2025,lala2026}; perception is a cascade of small models. Content must be
+curated, because the robot cannot improvise facts.
+
+% ---------------------------------------------------------------------------------------
+
+\begin{figure}[b]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_cluster_id.png}
+  \caption{Encounter perception (simulation). (a) IDs are assigned on arrival. (b) Companions are grouped by proximity and co-movement (dashed rings). (c) Groups are confirmed before the robot greets everyone. Table: the output handed to the tour; the child/adult band is internal and never spoken.}
+  \label{fig:cluster}
+\end{figure}
+
+\section{The Interaction}
+The robot acts at three timescales, each answering a different question. When the tour
+opens, it asks \emph{who is here}. At each stop, it asks \emph{what each visitor needs
+right now}. Between stops, it asks \emph{where the group should go next}. We follow our
+group through each in turn.
+
+\subsection{Opening the tour: first impressions, held lightly}
+At the entrance, the robot gives each visitor an ID for this tour only, groups
+companions by who stands and moves together~\cite{vomlehn2001}, and places each visitor
+as child, adult, or \emph{unsure}; no other appearance estimate is kept, and none is
+spoken. It greets only once the group has stopped and no one new is
+arriving~\cite{bohus2009}. Welcome and small talk go to the whole group, never to one
+person, so the quiet adult is not pressed to reply. Interests named in replies become
+pending guesses. The robot then leads the group to stop~1. This starting impression
+seeds the single profile that the rest of the tour will confirm or drop.
+
+
+\subsection{At each stop: exclusion first, then steering}
+A stop opens the same way for everyone. The robot turns to face the group so all can
+see the exhibit, then gives a \emph{core} explanation that no visitor misses, timing its
+head turns to key words~\cite{yamazaki2009}. Its gaze keeps returning to whoever it has
+looked at least, a small cue that draws quieter members in without naming
+them~\cite{mutlu2009,gillet2021}. It then pauses and asks the group one open question.
+From here on, the stop is shaped by what visitors do.
+
+\textbf{Exclusion.} The first thing the robot watches for is exclusion. Return to the
+child behind their parent. If the child is simply watching, nothing happens: they are
+\emph{reserved}, and quiet is a legitimate way to visit~\cite{falk2009}. If the child
+edges in, keeps glancing at the robot, or starts to speak and is talked over, they are
+making a \emph{bid} to take part, and the robot checks whether something stands in the
+way: a blocked view, a place outside the formation, or a louder voice. Only a bid
+\emph{and} a barrier together mark a visitor as \emph{excluded}, and both are judged
+against that visitor's own baseline, so a naturally restless visitor is not flagged.
+The robot then fixes the barrier, not the person. It glances at the child and turns its
+body to open the formation toward them~\cite{kuzuoka2010}, steps back if that is not
+enough, or falls silent and passes the floor by gaze. It never names them or puts a
+question to them in front of strangers.
+
+\textbf{Steering.} Everything else visitors do is read as steering. Consider the
+visitor whose eyes keep drifting to the ship model. Lingering on the carving, stepping
+closer, glancing at the next exhibit or asking a question each gives the robot a hint,
+which it keeps as a small \emph{pending} guess rather than a conclusion. After the open
+question, it tests the most promising guess with a short \emph{addition} to the shared
+content, chosen by the score in Eq.~\ref{eq:score} below. The addition opens neutrally
+(``One more thing about the carving\ldots''), so the lingerer is never pointed
+out~\cite{dietrich2023}. If they look, step closer or ask within a short window, the
+guess is confirmed; if not, it is quietly dropped and the addition is never repeated.
+Because additions never take anything away from the core, a wrong guess costs the group
+a few seconds and nobody loses anything. The robot tests at most two guesses per stop so
+the tour keeps moving, and before each addition it glances at the visitor concerned,
+turns toward their companions~\cite{vomlehn2001}, and speaks to the whole group.
+
+\subsection{Between stops}
+Between stops, the robot turns what it has learned about individuals into a decision
+for the group. It discards rescinded guesses, slows down if many visitors showed
+fatigue, and adds one deeper piece to the next core if most of the group has confirmed
+an interest in depth. It then chooses where to go. Intuitively, it should go where the
+most people want to go, counting each person once and listening a little less to those
+it has already served. We formalize this with \emph{average without
+misery}~\cite{masthoff2004}, scoring each route option $o$ as
+\begin{equation}
+  S(o) = \sum_{i} w_i\, s_i(o),
+  \label{eq:score}
+\end{equation}
+\begin{equation}
+  w_i = \frac{1}{1+\lambda k_i}, \qquad
+  s_i(o) = \min\Bigl(1,\ \sum_{g \in G_i} c_g\, [\,g \text{ serves } o\,]\Bigr).
+  \label{eq:terms}
+\end{equation}
+Each term carries one of our principles. The \emph{benefit} $s_i(o)$ sums visitor $i$'s
+guesses $G_i$ that option $o$ serves, each with a strength $c_g$. For the route, only
+confirmed guesses count ($c_g = 1$), so an untested hunch cannot redirect the whole
+group; within a stop, where additions are scored the same way, a pending guess counts
+partially. The cap at 1 makes every visitor count at most once: someone with five
+guesses about the ship model pulls no harder than someone with one, so the sum is an
+average over people, not over signals. The \emph{weight} $w_i$ keeps any one visitor
+from capturing the tour. $k_i$ counts how often the robot has already acted on $i$'s
+signals (answering their question, or testing their guess, whether or not it landed),
+so the questioner steadily cedes influence to those not yet
+served~\cite{brscic2015,chang2021}. $w_i$ never reaches zero, so no one is silenced,
+and $\lambda$ sets how fast it falls. The ``without misery'' half is a floor rather
+than a filter on options: an exclusion left unresolved at the end of a stop counts as
+misery, which the in-stop exclusion handler exists to prevent.
+
+To make this concrete, in our simulated tour the ship model scored 0.67 after stop~1
+because one visitor's glance at it had been confirmed ($s_i = 1$) and the robot had
+already acted on them once ($w_i = 0.67$); the compass, with no confirmed guesses,
+scored 0. Put simply, one confirmed interest was enough to choose the route, but not
+enough to let that visitor choose the next one too.
+
+When the top two scores are within a margin $\delta$, the robot says ``Next we could
+see A or B.'' (a statement, not a vote) and goes where the group turns:
+$o^{*} = \arg\max_o \sum_i w_i\, t_i(o)$, where $t_i(o)$ is the time visitor $i$ spends
+facing or looking toward $o$ over a short window. The same weights apply, so the
+loudest visitor does not decide here either. Finally, the robot walks at the slowest
+visitor's pace, slows for anyone falling behind and waits for them at the next stop.
+This is a floor rule and needs no bid; the wait is capped, and starting without someone
+counts as a floor miss. $\lambda$, $\delta$, the pending strength and all thresholds are
+tunable.
+
+% Fig. 1 = the CFP's "representative artifact".
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_replay.pdf}
+  \caption{Stop 2 of the simulated three-stop tour (from the replay log). (a) The child
+  (v2) stands behind their parent, outside the formation with the ship model blocked, and
+  edges in: bid + barrier. (b) The robot glanced at them and turned to open the formation
+  (faint arrows: before); the child stepped in 3\,s later, view clear. (c) Robot actions and
+  visitor signals at the stop. The reserved visitor (v4) triggers nothing; the second
+  episode (195\,s) is a talked-over question, given the floor and answered.}
+  \label{fig:replay}
+\end{figure}
+
+% ---------------------------------------------------------------------------------------
+\section{Design Process and Alternatives Considered}
+Much of the design is defined by what it declines to do. We reviewed the literature,
+distilled five principles, and kept a log of design decisions with the reason behind
+each. We then split the design into the opening and the per-stop loop and built the
+loop against a mock perception interface, refining our decisions as implementation
+exposed gaps. Six choices shaped the result, each replacing a more obvious alternative:
+\begin{enumerate}
+    \item \textbf{Max-min $\to$ average without misery.} Serving the least-served visitor
+first hinges on finding that one person under noisy sensing, and unequal robot time
+looks unfair to everyone else~\cite{chang2021}. A floor degrades gracefully and matches
+how people choose for groups~\cite{masthoff2004}.
+
+    \item \textbf{Engagement $\to$ steering uptake.} Engagement can diverge from
+benefit~\cite{masterson2026}, and the reward an adaptive robot optimizes shapes what it
+learns~\cite{song2026}.
+
+    \item \textbf{Inviting quiet visitors $\to$ helping only the excluded.} Prompting
+reserved visitors takes control away from them; help given as needed beats constant
+help~\cite{glawe2026}.
+
+    \item \textbf{Naming the adaptation $\to$ neutral lead-ins.} Even group phrasing (``A
+few of you seem curious\ldots'') points at a lone lingerer.
+
+    \item \textbf{Next-stop exclusion filter $\to$ handling exclusion within stops.}
+Ruling out exhibits a child cannot see would need appearance cues beyond seeding
+baselines, which our behavior-only rule forbids.
+
+    \item \textbf{Live vision-language model $\to$ cascaded perception.} Current models
+are too slow for real-time group perception~\cite{shi2025}, so heavier models would run
+only between stops~\cite{bu2025}.
+\end{enumerate}
+The first four trade a stronger-sounding guarantee for one the robot can actually keep
+under noisy perception; the last two follow from our ethical and practical constraints.
+
+
+% ---------------------------------------------------------------------------------------
+\section{Prototype and Simulated Walkthrough}
+Does the design behave as we have described? We cannot yet answer that with real
+visitors, but we can ask a narrower question: given a group like the one in our
+introduction, do the rules produce the intended behavior, and do they differ from
+simpler alternatives?
+
+\textbf{Architecture.} Mocked perception feeds a signal layer that turns each visitor's
+features into events against their own baseline at about 1\,Hz. Events update a profile
+store; a rule-based decision layer draws on curated content for the four
+\emph{Marigold} exhibits and emits abstract behaviors (\texttt{say\_to\_group},
+\texttt{gaze\_at}, \texttt{turn\_body}, \texttt{step\_to}) to an event log, each with the
+rule that triggered it. The prototype is deterministic, standard-library Python.
+
+\textbf{Simulated visitors.} Rule-based visitors react to the robot's pose and speech
+and have hidden interests that decide uptake. Scenario s1 is one stop with six
+visitors, including an excluded child behind a parent and a reserved adult. Scenario s2
+is a three-stop tour with the same group plus a visitor who falls behind. Against
+scripted labels on s1, the signal layer detects every event kind with full precision
+and recall, which shows the rules work as intended, not that they would on real tracks.
+
+\textbf{Walkthrough (s2, Fig.~\ref{fig:replay}).} At stop~1, a visitor's glance at the
+ship model becomes a pending guess, confirmed by an addition about it, so the robot
+heads there next. At stop~2, the child is excluded behind their parent; the robot turns,
+the child steps in, and the episode resolves in 3\,s. Later the child's question is
+talked over, so the robot holds the floor and answers it. The reserved visitor triggers
+no events at any stop. Between stops~2 and~3, two options tie, the robot offers both,
+and the group turns toward the sea chest. One visitor falls behind on the way; the robot
+slows and waits about 9\,s before starting.
+
+\textbf{Baselines.} We compare against a robot that does not adapt at all and one that
+follows the loudest, as in the first failing strategy of our introduction. A fixed
+tour~\cite{burgard1999} gives everyone the same script, additions and route; an
+engagement-maximizing robot~\cite{lin2024} serves whoever signals most, without damping.
+Neither fixes exclusion or waits for stragglers; all three answer every question.
+Table~\ref{tab:baselines} reports the share of visitors left with an unresolved
+exclusion, \emph{steering uptake} (steering signals the robot visibly acted on, over
+those detected), and \emph{dominance share} (the share of acted-on signals from the
+most-served visitor).
+
+Three results stand out. First, only our design resolves the child's exclusion. Second,
+the fixed tour lets one visitor take about 80\% of the robot's responses. Third,
+damping beats the engagement robot only modestly, and steering uptake does not separate
+the two.
+
+\textbf{Caveat.} Visitors are simulated by rules (the child joins only when the robot
+opens the formation), perception is mocked with little noise, and thresholds were set by
+hand on scripted scenarios. The numbers illustrate the mechanisms, not effects on real
+visitors.
+
+\begin{table}[t]
+  \caption{Simulated comparison (mean over seeds; s1: 20 seeds, s2: 10). Illustrative
+  only: visitors and perception are simulated.}
+  \label{tab:baselines}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lccc}
+    \toprule
+    measure (s1 / s2) & ours & fixed tour & engagement \\
+    \midrule
+    unresolved exclusion $\downarrow$ & \textbf{0.00} / \textbf{0.00} & 0.17 / 0.17 & 0.17 / 0.17 \\
+    steering uptake $\uparrow$     & 0.72 / 0.71 & 0.62 / 0.48 & 0.69 / 0.71 \\
+    dominance share $\downarrow$     & 0.57 / 0.41 & 0.80 / 0.83 & 0.62 / 0.45 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------------------------
+\section{Expected Experience and Failure Modes}
+If the design works, our group should leave with three different experiences of the
+same tour: the quiet adult unpressured, the child given room without being named, and
+everyone able to see their behavior shape the route. Just as important is how it
+fails, and the design is built to fail cheaply.
+
+\textbf{Misreads.} A misread, such as lingering from tiredness rather than
+interest~\cite{bitgood2013}, costs one addition and a few seconds, and the guess is
+rescinded.
+
+\textbf{Blind spots.} Requiring bid \emph{and} barrier means the calm reserved visitor
+can never be treated as excluded, but it also means the robot misses a bid it cannot
+see. A child who only tugs a parent's sleeve or whispers to them shows neither edging in
+nor talked-over speech, and gets no help beyond gaze balancing.
+
+\textbf{Social side effects.} Personalizing per visitor can split
+companions~\cite{vomlehn2001}, so additions are delivered toward the whole companion
+cluster. Steering may stay invisible to visitors, since felt agency differs from having
+options~\cite{glawe2026} and our legibility rests on subtle cues. In public, narration
+can spill onto bystanders~\cite{rhee2024}; volume stays local, the robot never blocks
+exhibits, and group perception in crowds is unproven.
+
+The tour close is not yet designed.
+
+
+% ---------------------------------------------------------------------------------------
+\section{Demonstration Plan and Remaining Work}
+\textbf{Demo.} An interactive replay runs in the browser: viewers scrub a simulated
+tour, see each robot action with the rule that triggered it, and compare the baselines
+on the same group. \todo{video: yes/no (CFP strongly encourages, $\le$3 min)}
+
+\textbf{By camera-ready.} We will agree the perception interface between the two
+halves, \todo{what's realistic: e.g.\ run on recorded tracks / connect Jay's
+perception}, and design the tour close.
+
+\textbf{Field study.} Ultimately, the question is how real groups respond. We plan a
+Wizard-of-Oz study in the gallery in which a wizard labels visitor signals and the
+decision loop runs autonomously, reported following Riek~\cite{riek2012}. Conditions are
+our design, the fixed tour and the engagement-maximizing robot. Measures are the log
+measures above plus felt agency, perceived fairness and learning. We hypothesize that
+our design (H1) leaves fewer exclusions unresolved, (H2) is judged fairer without
+lowering average satisfaction, and (H3) puts no more pressure on reserved visitors than
+the baselines do.
+
+
+
+%%
+%% The next two lines define the bibliography style to be used, and
+%% the bibliography file.
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{museum_refs}
+
+\end{document}
